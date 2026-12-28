@@ -35,13 +35,13 @@ uint8_t hour = 12;
 bool dot_bottom = 0;
 bool dot_up = 0;
 
-static uint8_t ch_touchState = 0;   // bits 0-4, one per channel, set by aw_update()
+static uint8_t ch_touchState = 0;
 static uint8_t ch_touchStateT1 = 0;
 static uint8_t ch_touchStatePrev = 0;
 static uint8_t ch_press = 0;
 static uint8_t ch_release = 0;
 
-uint8_t touchEvents = 0b00000000; // 1 bit per event. in order: Double press CMD / Hold CMD button / Left btn press / Right button press / Swipe L to R / Swipe R to L / double swipe / double press R /
+uint8_t touchEvents = 0b00000000;    // 1 bit per event. in order: Double press CMD / Hold CMD button / Left btn press / Right button press / Swipe L to R / Swipe R to L / double swipe / double press R /
 
 static uint32_t ch_timestampCMDPress = 0;
 static uint32_t last_release_CMD = 0;
@@ -223,7 +223,7 @@ static const RegEntry DEFAULTS[] PROGMEM = {
   { 0x4450, 0x00000000 },
   { 0x4460, 0x00000000 },
   { 0x4470, 0x00000000 },
-  { 0xF084, 0x00000006 }, // HOSTIRQEN: proximity interrupt enabled
+  { 0xF084, 0x00000006 },
   { 0xF800, 0x00000000 },
   { 0xF804, 0x00004C00 },
   { 0xF8C0, 0x00000000 },
