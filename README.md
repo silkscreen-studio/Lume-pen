@@ -155,7 +155,7 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 |  |  |  |  |  |  |  |  |  |  |
 | SHIPPING (first order FR4 debug only + stencil) |  | JLCPCB |  |  | $1.50 x 2 |  |  |  | $3.00 |
 | SHIPPING (second order FPC + 3D prints) |  | JLCPCB & 3DP |  |  | $1.50 |  |  |  | $1.50 |
-| SHIPPING (first order: components) |  | LCSC (GDSL) |  |  | $10.20 |  |  |  | $10.20 |
+| SHIPPING (first order: components) |  | LCSC (GSDL) |  |  | $10.20 |  |  |  | $10.20 |
 |  |  |  |  |  |  |  |  |  |  |
 | TOTAL (first order debug only) |  |  |  |  |  |  |  |  | $47.11 |
 | TOTAL (second order FPC + 3D prints) |  |  |  |  |  |  |  |  | $52.66 |
