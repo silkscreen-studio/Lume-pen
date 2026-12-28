@@ -1,769 +1,543 @@
 
-////////////////////////////////////////////////////////////////////////////////
-//                                                                            //
-//         Minimal Firmware V1.0  |  LUME pen | Silkscreen Studio             //
-//                                                                            //
-//     Not all the logic is implemented yet, it's just a rough basis.         //
-//   managing touch events with the AW93105 will be implemented later on,     //
-// once I have the 'debug-friendly board' to test and complete the libraries  //
-//                                                                            //
-////////////////////////////////////////////////////////////////////////////////
+  ///////////////////////////////////////////////////////////////////////////////////////////////
+  //                                                                                           //
+  //    Lume Firmware V1.0  |  LUME pen | Silkscreen Studio                                    //
+  //                                                                                           //
+  //    A writing pen with a built-in clock and Pomodoro timer on a mini segmented display     //
+  //                                                                                           //
+  //    Controls :                                                                             //
+  //        * Swipe L → R             Show time                                               //
+  //        * Swipe R → L             Show Pomodoro Time left                                 //
+  //        * Double swipe            Pomodoro set up / cancel                                 //
+  //            (R → L then L → R)                                                            //
+  //        * Double tap R            Show battery voltage                                     //
+  //        * Hold CMD (> 3s)         Set time                                                 //
+  //        * Double tap CMD          hibernate (hold CMD to go back to active                 //
+  //                                                                                           //
+  //     Author : Clément (https://github.com/silkscreen-studio)                               //
+  //                                                                                           //
+  //     Copyright © 2026 Clément (Silkscreen Studio)                                          //
+  //     SPDX-License-Identifier: MIT                                                          //
+  //                                                                                           //
+  ///////////////////////////////////////////////////////////////////////////////////////////////
 
-
-#include <Wire.h>
-#include "RTC_LUME.h"
-#include "AW9310X_min.h"
+#include "AW93105_lume.h"
+#include "RX8111_lume.h"
+#include "DISPLAY_lume.h"
 #include <avr/sleep.h>
 
+#define BAT_SENSE PIN_PA2
 #define AW_NINT PIN_PB2
 
-void touchInterrupt (void) {
-}
-
-bool stateTouch [5] = {0, 0, 0, 0, 0};
-bool prevStateTouch [5] = {0, 0, 0, 0, 0};
-
-const uint8_t FrameDELAY = 5;
-
-uint8_t brightness = 255;
+#define POM_BREAK_DURATION 300UL // 5min
 
 bool pomodoro = 0;
 RTCTime PomTimer;
 RTCTime PomStart;
-uint8_t N = 1;
+uint32_t PomStart_insec;
+uint32_t PomTimer_insec;
+uint8_t N = 0;
+uint8_t PomPhase = 0;
+bool low_bat = false;
 
-uint8_t touchEvent = 0; // when there is a new Touch event
-// can be swipe R -> L [1], swipe L -> R then swipe R -> L [2], double tap CMD button [3]
-//       Hold CMD button for > 5 sec [4], swipe L -> R [6], single tap R [7], single tap L [8], etc.
-
-uint8_t displayStateMap [6] = {
-  0b000000,
-  0b000000,
-  0b000000,
-  0b000000,
-  0b000000,
-  0b000000
-};
+volatile bool touchWake = false;
+volatile bool PIT_Tick = false;
+bool pomodoroSessionElapsed = false;
 
 
-const uint8_t digitsStateMap [4][10][6] PROGMEM = {
-  {
-    { //digit 1 (far left), number 0
-      0b000000,
-      0b100000,
-      0b100000,
-      0b100000,
-      0b010000,
-      0b110000
-    },
-    { //digit 1 (far left), number 1
-      0b000000,
-      0b000000,
-      0b000000,
-      0b000000,
-      0b010000,
-      0b010000
-    },
-    { //digit 1 (far left), number 2
-      0b000000,
-      0b100000,
-      0b000000,
-      0b100000,
-      0b110000,
-      0b100000
-    },
-    { //digit 1 (far left), number 3
-      0b000000,
-      0b100000,
-      0b000000,
-      0b000000,
-      0b110000,
-      0b110000
-    },
-    { //digit 1 (far left), number 4
-      0b000000,
-      0b000000,
-      0b100000,
-      0b000000,
-      0b110000,
-      0b010000
-    },
-    { //digit 1 (far left), number 5
-      0b000000,
-      0b100000,
-      0b100000,
-      0b000000,
-      0b100000,
-      0b110000
-    },
-    { //digit 1 (far left), number 6
-      0b000000,
-      0b100000,
-      0b100000,
-      0b100000,
-      0b100000,
-      0b110000
-    },
-    { //digit 1 (far left), number 7
-      0b000000,
-      0b100000,
-      0b000000,
-      0b000000,
-      0b010000,
-      0b010000
-    },
-    { //digit 1 (far left), number 8
-      0b000000,
-      0b100000,
-      0b100000,
-      0b100000,
-      0b110000,
-      0b110000
-    },
-    { //digit 1 (far left), number 9
-      0b000000,
-      0b100000,
-      0b100000,
-      0b000000,
-      0b110000,
-      0b110000
-    }
-  },
-
-  {
-    { //digit 2 (middle left), number 0
-      0b011000,
-      0b001000,
-      0b010000,
-      0b000000,
-      0b001000,
-      0b001000
-    },
-    { //digit 2 (middle left), number 1
-      0b011000,
-      0b000000,
-      0b000000,
-      0b000000,
-      0b000000,
-      0b000000
-    },
-    { //digit 2 (middle left), number 2
-      0b010000,
-      0b001000,
-      0b010000,
-      0b001000,
-      0b000000,
-      0b001000
-    },
-    { //digit 2 (middle left), number 3
-      0b011000,
-      0b001000,
-      0b010000,
-      0b001000,
-      0b000000,
-      0b000000
-    },
-    { //digit 2 (middle left), number 4
-      0b011000,
-      0b000000,
-      0b000000,
-      0b001000,
-      0b001000,
-      0b000000
-    },
-    { //digit 2 (middle left), number 5
-      0b001000,
-      0b001000,
-      0b010000,
-      0b001000,
-      0b001000,
-      0b000000
-    },
-    { //digit 2 (middle left), number 6
-      0b001000,
-      0b001000,
-      0b010000,
-      0b001000,
-      0b001000,
-      0b001000
-    },
-    { //digit 2 (middle left), number 7
-      0b011000,
-      0b000000,
-      0b010000,
-      0b000000,
-      0b000000,
-      0b000000
-    },
-    { //digit 2 (middle left), number 8
-      0b011000,
-      0b001000,
-      0b010000,
-      0b001000,
-      0b001000,
-      0b001000
-    },
-    { //digit 2 (middle left), number 9
-      0b011000,
-      0b001000,
-      0b010000,
-      0b001000,
-      0b001000,
-      0b000000
-    }
-  },
-
-  {
-    { //digit 3 (middle right), number 0
-      0b000100,
-      0b000100,
-      0b000010,
-      0b000010,
-      0b000100,
-      0b000010
-    },
-    { //digit 3 (middle right), number 1
-      0b000000,
-      0b000100,
-      0b000010,
-      0b000000,
-      0b000000,
-      0b000000
-    },
-    { //digit 3 (middle right), number 2
-      0b000000,
-      0b000100,
-      0b000100,
-      0b000010,
-      0b000100,
-      0b000010
-    },
-    { //digit 3 (middle right), number 3
-      0b000000,
-      0b000100,
-      0b000110,
-      0b000010,
-      0b000000,
-      0b000010
-    },
-    { //digit 3 (middle right), number 4
-      0b000000,
-      0b000100,
-      0b000110,
-      0b000000,
-      0b000100,
-      0b000000
-    },
-    { //digit 3 (middle right), number 5
-      0b000000,
-      0b000100,
-      0b000100,
-      0b000010,
-      0b000100,
-      0b000010
-    },
-    { //digit 3 (middle right), number 6
-      0b000100,
-      0b000100,
-      0b000100,
-      0b000010,
-      0b000100,
-      0b000010
-    },
-    { //digit 3 (middle right), number 7
-      0b000000,
-      0b000100,
-      0b000010,
-      0b000010,
-      0b000000,
-      0b000000
-    },
-    { //digit 3 (middle right), number 8
-      0b000100,
-      0b000100,
-      0b000110,
-      0b000010,
-      0b000100,
-      0b000010
-    },
-    { //digit 3 (middle right), number 9
-      0b000000,
-      0b000100,
-      0b000110,
-      0b000010,
-      0b000100,
-      0b000010
-    }
-  },
-
-  {
-    { //digit 4 (far right), number 0
-      0b000011,
-      0b000010,
-      0b000001,
-      0b000001,
-      0b000001,
-      0b000000
-    },
-    { //digit 4 (far right), number 1
-      0b000001,
-      0b000000,
-      0b000000,
-      0b000001,
-      0b000000,
-      0b000000
-    },
-    { //digit 4 (far right), number 2
-      0b000010,
-      0b000011,
-      0b000000,
-      0b000001,
-      0b000001,
-      0b000000
-    },
-    { //digit 4 (far right), number 3
-      0b000011,
-      0b000001,
-      0b000000,
-      0b000001,
-      0b000001,
-      0b000000
-    },
-    { //digit 4 (far right), number 4
-      0b000001,
-      0b000011,
-      0b000000,
-      0b000001,
-      0b000000,
-      0b000000
-    },
-    { //digit 4 (far right), number 5
-      0b000010,
-      0b000011,
-      0b000000,
-      0b000001,
-      0b000001,
-      0b000000
-    },
-    { //digit 4 (far right), number 6
-      0b000010,
-      0b000011,
-      0b000001,
-      0b000001,
-      0b000001,
-      0b000000
-    },
-    { //digit 4 (far right), number 7
-      0b000011,
-      0b000000,
-      0b000000,
-      0b000001,
-      0b000000,
-      0b000000
-    },
-    { //digit 4 (far right), number 8
-      0b000011,
-      0b000011,
-      0b000001,
-      0b000001,
-      0b000001,
-      0b000000
-    },
-    { //digit 4 (far right), number 9
-      0b000011,
-      0b000011,
-      0b000000,
-      0b000001,
-      0b000001,
-      0b000000
-    }
+ISR (PORTB_PORT_vect) {
+  if (PORTB.INTFLAGS & PIN2_bm) {
+    PORTB.INTFLAGS = PIN2_bm;
+    touchWake = true;
   }
-};
+}
 
-const uint8_t rollingAnimationMap [12] PROGMEM = {    // upper bits L, lower bits C
-  0x65, 0x56,  0x46, 0x16, 0x15, 0x45, 0x32, 0x21, 0x31, 0x41, 0x61, 0x23
-};
+ISR (RTC_PIT_vect) {
+  RTC.PITINTFLAGS = RTC_PI_bm;
+  PIT_Tick = true;
+}
 
-const uint8_t linearAnimationMap [16] PROGMEM = {    // upper bits L, lower bits C
-  0x31, 0x41, 0x52, 0x62, 0x53, 0x63, 0x12, 0x13, 0x54, 0x14, 0x35, 0x24, 0x25, 0x36, 0x16, 0x46
-};
+void disableTouchInterrupt () {
+  PORTB.PIN2CTRL = PORT_ISC_INTDISABLE_gc;
+  PORTB.INTFLAGS = PIN2_bm;
+}
 
-
-const uint8_t indexLEDbits [6] = {
-  0b100000,
-  0b010000,
-  0b001000,
-  0b000100,
-  0b000010,
-  0b000001
-};
-
-static const uint8_t displayPin [6] = {PIN_PA6, PIN_PB5, PIN_PB4, PIN_PA7, PIN_PA5, PIN_PA4};
+void enableTouchInterrupt () {
+  PORTB.INTFLAGS = PIN2_bm;
+  PORTB.PIN2CTRL = PORT_ISC_BOTHEDGES_gc;
+}
 
 void setup() {
 
-  for (uint8_t pin = 0; pin < 6; pin ++)  {
-    pinMode (displayPin [pin], INPUT);
-  }
+  analogReference(INTERNAL2V5);
+  pinMode (AW_NINT, INPUT);
+  pinMode (BAT_SENSE, INPUT);
+  disableTouchInterrupt ();
 
-  pinMode (AW_NINT, INPUT_PULLUP);
-  attachInterrupt (digitalPinToInterrupt (AW_NINT), touchInterrupt, FALLING);
+  Wire.begin();
+  Wire.setClock(100000UL);
 
-  set_sleep_mode (SLEEP_MODE_PWR_DOWN);
-  sleep_enable();
-
-  Wire.begin ();
-  Wire.setClock (400000);
-
-  Serial.begin (115200);
-
+  //Serial.swap(1);
+  //Serial.begin(115200, SERIAL_TX_ONLY);
+  initDisplay();
+  delay(100);
+  initLume();
+  //Serial.println("Ready!");
   if (!rx8111_init()) {
     RTCTime t;
     t.second = 0;
-    t.minute = 0;
-    t.hour = 12;
-    t.day = 9;
-    t.month = 6;
+    t.minute = 25;
+    t.hour = 23;
+    t.day = 1;
+    t.month = 10;
     t.year = 26;
     rx8111_setTime (t);
   }
-
-  if (!aw_begin()) {
-    Serial.println ("error: touch IC not initialized!");
-    delay (4000);
-  }
-
   delay (2000);
 
-  /////// First init, just for testing ///////
+  RTCTime t;
+  rx8111_getTime (t);
 
-  for (uint8_t i = 0; i < 9; i++) {
-    displayNumber (i * 1111);
-    for (uint8_t i = 0; i < 100; i++) {
-      updateDisplay();
-      delay (1);
-    }
-  }
-  printTime ();
-  displayTouchChanges ();
-  delay  (100);
+  set_sleep_mode (SLEEP_MODE_PWR_DOWN);
+  sleep_enable ();
 
-  ///////////////////////////////////////////
+  while (RTC.PITSTATUS & RTC_CTRLBUSY_bm);
+  RTC.CLKSEL = RTC_CLKSEL_INT32K_gc;
+  RTC.PITCTRLA = RTC_PERIOD_CYC32768_gc | RTC_PITEN_bm;
 
+  ledIndicator ();
+  holdDisplay (800, 0);
 }
 
 void loop() {
 
-  if (touchEvent == 1) {   // swipe R -> L [1] // Display time for 3 sec
-    touchEvent = 0;
-    RTCTime t;
-    rx8111_getTime (t);
-    uint16_t displayableTime = t.hour * 100 + t.minute;
-    for (uint8_t i = 0; i < 3; i++) {
-      uint32_t previousTime = millis ();
-      displayNumber (displayableTime);
-      displayStateMap[3] = displayStateMap[3] | 0b010000; // add the dots
-      displayStateMap[5] = displayStateMap[5] | 0b000100; // add the dots
-      while ((millis() - previousTime) <= 500)  {
-        updateDisplay ();
-      }
-      displayNumber (displayableTime);
-      displayStateMap[3] = displayStateMap[3] & 0b101111;  // remove the dots
-      displayStateMap[5] = displayStateMap[5] & 0b111011;  // remove the dots
-      previousTime = millis ();
-      while ((millis() - previousTime) <= 500)  {
-        updateDisplay ();
-      }
-    }
+START :
+
+  float vbat = readVoltage (5);
+  if (vbat <= 3.3f) low_bat = true;     // low battery level
+  if (vbat >= 3.4f) low_bat = false;    // no longer low battery level  (100mV hysteresis)
+
+  if (low_bat) {
+    pomodoro = 0;
+    pomodoroSessionElapsed = false;
+    ledIndicator ();
+    holdDisplay (800, 0);
+    touchEvents = 0b00000000;
+    sleep_MCU ();
+    goto START;
   }
 
-  if (touchEvent == 2) {  // swipe L -> R then swipe R -> L [2]   // Pomodoro Mode Settings
-    touchEvent = 0;
-    LEDAnimation (1600, linearAnimationMap, 16);
-    PomTimer.minute = 25;
-    uint16_t displayablePomTimer = PomTimer.hour * 100 + PomTimer.minute;
-    uint32_t previousTime = millis ();
-    while ((millis() - previousTime) <= 10000)  {
-      // quit after 10s if the user is inactive
+  if (pomodoroSessionElapsed) {
+    pomodoroSessionElapsed = false;
 
-      displayNumber (displayablePomTimer);
-      displayStateMap[3] = displayStateMap[3] | 0b010000; // add the dots
-      displayStateMap[5] = displayStateMap[5] | 0b000100; // add the dots
+    if (PomPhase <= 2) {
+      pomodoro = 0;
+      blinkDisplay ();
+    }
+    else {
+      PomPhase--;
+      if (PomPhase & 0b1) PomTimer_insec = POM_BREAK_DURATION;
+      else PomTimer_insec = PomTimer.second + PomTimer.minute * 60 + PomTimer.hour * 3600UL;
+      rx8111_getTime (PomStart);
+      PomStart_insec = PomStart.second + PomStart.minute * 60 + PomStart.hour * 3600UL;
+    }
+    touchEvents = 0b00000000;
+  }
 
-      updateDisplay ();
+  uint32_t awake_time = millis();
+  clearDisplay();
+  while (millis() - awake_time <= 3000) {
 
-      if (touchEvent == 7) {  // min -= 5
-        touchEvent = 0;
-        if (PomTimer.minute <= 0) {
-          if (PomTimer.hour <= 0) {
-            PomTimer.hour = 0;
+    aw_update_DIFF();
+
+    if (dot_bottom || dot_up) {
+      clearDisplay();
+      displayDots (dot_up, dot_bottom);
+      updateDisplay();
+    }
+
+    //        touchEvents |= 0b00010000; // 1 bit per event. in order: Double press CMD / Hold CMD button / Left btn press / Right button press / Swipe R to L / Swipe L to R / double swipe / Double press R /
+
+    if ((touchEvents >> 2) & 0b00000001) {   // swipe L -> R [1] // Display time for 3 sec
+      touchEvents &= 0b11111011;
+      RTCTime t;
+      rx8111_getTime (t);
+      uint16_t displayableTime = t.hour * 100 + t.minute;
+      for (uint8_t i = 0; i < 3; i++) {
+        displayNumber (displayableTime);
+        displayDots (1, 1);
+        if (!holdDisplay (500, 1)) return;
+        displayNumber (displayableTime);
+        displayDots (0, 0);
+        if (!holdDisplay (500, 1)) return;
+      }
+      awake_time = millis();
+    }
+
+    if (touchEvents & 0b00000001) {   // double press Right // Display VBAT for 3 sec
+      touchEvents &= 0b11111110;
+      delay (100);
+      uint16_t displayableVoltage = readVoltage (20) * 100;
+      displayNumber (displayableVoltage);
+      blankFirstDigit ();
+      displayDots (0, 1);
+      if (!holdDisplay (2000, 1)) return;
+      displayDots (0, 0);
+      awake_time = millis();
+    }
+
+    if ((touchEvents >> 3) & 0b00000001) {   // swipe R -> L [1] // Display Pomodoro for 3 sec
+      touchEvents &= 0b11110111;
+      if (!pomodoro) {
+        displayNoNumber ();
+        if (!holdDisplay (2000, 1)) return;    // displays "-- --" if the pomodoro isn't set up
+      }
+      else {
+        for (uint8_t i = 0; i < 3; i++) {             // displays the time remaining with a dot animation
+          displayPomRemaining ();
+          displayDots (1, 0);
+          if (!holdDisplay (500, 1)) return;
+          displayPomRemaining ();
+          displayDots (0, 1);
+          if (!holdDisplay (500, 1)) return;
+        }
+        displayDots (0, 0);
+      }
+      awake_time = millis();
+    }
+
+    if ((touchEvents >> 1) & 0b00000001) {  // double swipe (swipe R -> L then swipe L -> R) [2]   // Pomodoro Mode Settings
+      touchEvents &= 0b11111101;
+      if (pomodoro) {
+        displayNoNumber ();
+        pomodoro = 0;
+        N = 0;
+        PomPhase = 0;
+        holdDisplay (1500, 1);   // displays "-- --" to abort the pomodoro
+        return;
+      }
+      LEDAnimation (800, rollingAnimationMap, 12);
+      PomTimer.minute = 25;
+      uint16_t displayablePomTimer = PomTimer.hour * 100 + PomTimer.minute;
+      uint32_t timeout1Previous = millis ();
+      while ((millis() - timeout1Previous) <= 10000)  {
+        // quit after 10s if the user is inactive
+
+        displayNumber (displayablePomTimer);
+        displayDots (1, 1);
+
+        updateDisplay ();
+        aw_update_DIFF();
+
+        if ((touchEvents >> 5) & 0b00000001) {  // min -= 5
+          touchEvents &= 0b11011111;
+          if (PomTimer.minute <= 0) {
+            if (PomTimer.hour <= 0) {
+              PomTimer.hour = 0;
+              PomTimer.minute = 0;
+            }
+            else {
+              PomTimer.hour -= 1;
+              PomTimer.minute = 55;
+            }
+          }
+          else {
+            PomTimer.minute -= 5;
+          }
+          displayablePomTimer = PomTimer.hour * 100 + PomTimer.minute;
+          timeout1Previous = millis ();
+        }
+
+        if ((touchEvents >> 4) & 0b00000001) {  // min += 5
+          touchEvents &= 0b11101111;
+          if (PomTimer.minute >= 55) {
+            if (PomTimer.hour >= 23) {
+              PomTimer.hour = 0;
+            }
+            else {
+              PomTimer.hour += 1;
+            }
             PomTimer.minute = 0;
           }
           else {
-            PomTimer.hour -= 1;
-            PomTimer.minute = 55;
+            PomTimer.minute += 5;
           }
+          displayablePomTimer = PomTimer.hour * 100 + PomTimer.minute;
+          timeout1Previous = millis ();
         }
-        else {
-          PomTimer.minute -= 5;
-        }
-        displayablePomTimer = PomTimer.hour * 100 + PomTimer.minute;
-        previousTime = millis ();
-      }
 
-      if (touchEvent == 8) {  // min += 5
-        touchEvent = 0;
-        if (PomTimer.minute >= 55) {
-          if (PomTimer.hour >= 24) {
-            PomTimer.hour = 0;
-          }
-          else {
-            PomTimer.hour += 1;
-          }
-          PomTimer.minute = 0;
-        }
-        else {
-          PomTimer.minute += 5;
-        }
-        displayablePomTimer = PomTimer.hour * 100 + PomTimer.minute;
-        previousTime = millis ();
-      }
+        if ((touchEvents >> 1) & 0b00000001) {      // Validated, duration set, next number of pomodoro sessions settings.
+          touchEvents &= 0b11111101;
+          clearDisplay();
+          LEDAnimation (800, rollingAnimationMap, 12);
 
-      if (touchEvent == 2) {      // Validated, duration set, next number of pomodoro sessions settings.
-        touchEvent = 0;
-
-        clearDisplay();
-
-        uint32_t previousTime2 = millis ();
-        while ((millis() - previousTime2) <= 10000)  {
-
-          updateDisplay ();
-
-          if (touchEvent == 7) {  // N --
-            touchEvent = 0;
-            if (N <= 1) {
-              N = 1;
-            }
-            else {
-              N -- ;
-            }
+          uint32_t timeout2Previous = millis ();
+          N = 1;
+          while ((millis() - timeout2Previous) <= 10000)  {
             displayNumber (N);
-            previousTime2 = millis ();
-          }
-
-          if (touchEvent == 8) {  // N ++
-            touchEvent = 0;
-            if (N >=  5) {
-              N = 5;
+            updateDisplay ();
+            aw_update_DIFF();
+            if ((touchEvents >> 5) & 0b00000001) {  // N --
+              touchEvents &= 0b11011111;
+              if (N <= 1) {
+                N = 1;
+              }
+              else {
+                N -- ;
+              }
+              displayNumber (N);
+              timeout2Previous = millis ();
             }
-            else {
-              N ++ ;
-            }
-            displayNumber (N);
-            previousTime2 = millis ();
-          }
 
-          if (touchEvent == 2) {  // Validated, N number of sessions set, Quit setup
-            touchEvent = 0;
-            pomodoro = 1;
-            goto END_POMODORO_SETUP;
+            if ((touchEvents >> 4) & 0b00000001) {  // N ++
+              touchEvents &= 0b11101111;
+              if (N >=  5) {
+                N = 5;
+              }
+              else {
+                N ++ ;
+              }
+              displayNumber (N);
+              timeout2Previous = millis ();
+            }
+
+            if ((touchEvents >> 1) & 0b00000001) {  // Validated, N number of sessions set, Quit setup
+              touchEvents &= 0b11111101;
+              pomodoro = 1;
+              goto END_POMODORO_SETUP;
+            }
           }
         }
+
       }
-
-    }
-
-    // millis quit, abort
-    pomodoro = 0;
+      pomodoro = 0;
 
 END_POMODORO_SETUP :
-    rx8111_getTime (PomStart);
-    LEDAnimation (1600, linearAnimationMap, 16);
+      rx8111_getTime (PomStart);
+      PomStart_insec = PomStart.second + PomStart.minute * 60 + PomStart.hour * 3600UL;
+      PomTimer_insec = PomTimer.second + PomTimer.minute * 60 + PomTimer.hour * 3600UL;
+      LEDAnimation (800, rollingAnimationMap, 12);
+      PomPhase = 2 * N;
 
-  }
+      touchEvents = 0b00000000;
+      awake_time = millis();
+    }
 
-  if (touchEvent == 4) { // Hold CMD button for > 5 sec [4]
-    touchEvent = 0;
-    LEDAnimation (1200, rollingAnimationMap, 12);
-    RTCTime t;
-    rx8111_getTime (t);
-    uint16_t displayableTime = t.hour * 100 + t.minute;
-    uint32_t previousTime = millis ();
-    while ((millis() - previousTime) <= 4000)  {
-      // quit after 4s if the user is inactive
+    if ((touchEvents >> 6) & 0b00000001) { // Hold CMD button for > 5 sec [4]
+      touchEvents = 0b00000000;
+      LEDAnimation (1200, rollingAnimationMap, 12);
+      RTCTime t;
+      rx8111_getTime (t);
+      uint16_t displayableTime = t.hour * 100 + t.minute;
+      uint32_t timeout3Previous = millis ();
+      while ((millis() - timeout3Previous) <= 4000)  {
+        // quit after 4s if the user is inactive
 
-      displayNumber (displayableTime);
-      displayStateMap[3] = displayStateMap[3] | 0b010000; // add the dots
-      displayStateMap[5] = displayStateMap[5] | 0b000100; // add the dots
+        displayNumber (displayableTime);
+        displayDots (1, 1);
+        updateDisplay ();
+        aw_update_DIFF();
 
+        if ((touchEvents >> 5) & 0b00000001) {
+          touchEvents &= 0b11011111;
+          if (t.hour >= 23) {
+            t.hour = 0;
+          }
+          else {
+            t.hour++ ;
+          }
+          displayableTime = t.hour * 100 + t.minute;
+          timeout3Previous = millis ();   // resets the 4s timer
+        }
+
+        if ((touchEvents >> 4) & 0b00000001) {
+          touchEvents &= 0b11101111;
+          if (t.minute >= 59) {
+            t.minute = 0;
+          }
+          else {
+            t.minute++ ;
+          }
+          displayableTime = t.hour * 100 + t.minute;
+          timeout3Previous = millis ();
+        }
+      }
+      rx8111_setTime (t);
+      touchEvents = 0b00000000;
+      awake_time = millis();
+    }
+
+    if ((touchEvents >> 7) & 0b00000001) {   // double press CMD // hibernate
+      touchEvents &= 0b01111111;
+      LEDAnimation (800, linearAnimationMap, 16);
+      aw_ultra_low_power ();
+      sleep_MCU ();
+      aw_resume_active ();
+      LEDAnimation (800, linearAnimationMap, 16);
+      goto START;
+      //}
+    }
+
+    if (pomodoro && (PomPhase & 0b1)) {
+      if (millis () % 1000 < 700) {
+        displayPomRemaining ();
+        blankFirstDigit (); 
+        displayDots (1, 1);
+      }
+      else clearDisplay ();
       updateDisplay ();
-
-      if (touchEvent == 7) {
-        touchEvent = 0;
-        t.hour++;
-        displayableTime = t.hour * 100 + t.minute;
-        previousTime = millis ();   // resets the 4s timer
-      }
-
-      if (touchEvent == 8) {
-        touchEvent = 0;
-        t.minute++;
-        displayableTime = t.hour * 100 + t.minute;
-        previousTime = millis ();
-      }
+      if (checkPomodoroElapsed ()) return;
     }
-    rx8111_setTime (t);
-
+    else delay (5);
   }
 
-  if (touchEvent == 3) { // double tap CMD button [3]
-    touchEvent = 0;
-SLEEP :
-    sleep_cpu();
-
-    // wakes up:
-    uint32_t previousTime = millis();
-    while (millis() - previousTime <= 6000) {
-      if (touchEvent == 3) {
-        touchEvent = 0;
-        goto WAKING_UP;
-      }
-
-    }
-    goto SLEEP;
+  if (aw_sleep_ok () && !(pomodoro && (PomPhase & 0b1))) { // stays awake if inside a 5min pomodoro break
+    sleep_MCU ();
   }
-WAKING_UP :
-
-  if (touchEvent == 6 && pomodoro == 1) { // swipe L -> R [6]
-    RTCTime now;
-    rx8111_getTime (now);
-
-    uint16_t nowInt = now.minute * 60 + now.second;
-    uint16_t PomStartInt = PomStart.minute * 60 + PomStart.second;
-
-    int16_t diff = nowInt - PomStartInt;
-    if (diff < 0) {
-      diff = 0;
-    }
-    else if (diff > 5999) {  // 99 * 60 + 59 = 5999
-      diff = 5999;
-    }
-    uint8_t diffSec = diff % 60;
-    uint8_t diffMin = (diff - diffSec) / 60;
-
-    uint16_t displayableDiff = diffMin * 100 + diffSec;
-    for (uint8_t i = 0; i < 3; i++) {
-      uint32_t previousTime = millis ();
-      displayNumber (displayableDiff);
-      displayStateMap[3] = displayStateMap[3] | 0b010000; // add the dots
-      displayStateMap[5] = displayStateMap[5] | 0b000100; // add the dots
-      while ((millis() - previousTime) <= 500)  {
-        updateDisplay ();
-      }
-      clearDisplay();
-      displayNumber (displayableDiff);
-      displayStateMap[3] = displayStateMap[3] & 0b101111;  // remove the dots
-      displayStateMap[5] = displayStateMap[5] & 0b111011;  // remove the dots
-      previousTime = millis ();
-      while ((millis() - previousTime) <= 500)  {
-        updateDisplay ();
-      }
-    }
-
-    
-  }
-
-  if (pomodoro == 1) {
-    // checks if pomodoro time is elapsed
-    // I will implement the pomodoro elapsed time later on
-  }
-
 }
 
-void printTime () {
-  RTCTime t;
-  rx8111_getTime (t);
+void sleep_MCU () {
+  clearDisplay ();
+  attiny_prepareSleep();
+  clear_interrupt ();
+  touchWake = false;
+  enableTouchInterrupt ();
 
-  Serial.print ("The time is :   ");
-  Serial.print (t.hour);
-  Serial.print (" : ");
-  Serial.print (t.minute);
-  Serial.print (" : ");
-  Serial.println (t.second);
-
-}
-
-void displayTouchChanges () {
-  aw_update ();
-  for (uint8_t i = 0; i < 5; i++) {
-    stateTouch [i] = aw_channel (i);
+  if (pomodoro) {
+    RTC.PITINTFLAGS = RTC_PI_bm;
+    RTC.PITINTCTRL = RTC_PI_bm;
   }
 
-  for (uint8_t i = 0; i < 5; i++) {
-    if (stateTouch [i] != prevStateTouch [i]) {
+  while (true) {
+    cli ();
+    if (touchWake || !(PORTB.IN & PIN2_bm)) {
+      sei ();
+      break;
+    }
+    if (PIT_Tick) {
+      PIT_Tick = false;
+      sei ();
+      if (checkPomodoroElapsed ()) {
+        break;
+      }
+      continue;
+    }
+    sei ();
+    sleep_cpu ();
+  }
+  RTC.PITINTCTRL = 0;
+  clear_interrupt ();
+  disableTouchInterrupt ();
+  attiny_restoreAfterSleep ();
+}
 
-      Serial.print ("CH");
-      Serial.print (i);
-      Serial.print ("  state  ");
-      Serial.println (stateTouch[i]);
-
+void initLume() {
+  for (uint8_t i = 0; i < 10; i++) {
+    displayNumber (i * 1111);
+    for (uint8_t j = 0; j < 60; j++) {
+      updateDisplay();
+    }
+  }
+  if (!aw_begin()) {
+    displayNumber (404);
+    for (uint8_t j = 0; j < 2000; j++) {
+      updateDisplay();
+      //Serial.println (".");
       delay (1);
     }
-    prevStateTouch [i] = stateTouch [i];
   }
 
 }
 
-void updateDisplay () {
-  for (uint8_t l = 0; l < 6; l++) {
-    pinMode (displayPin [l], OUTPUT);
-    analogWrite (displayPin [l], brightness);
-    for (uint8_t c = 0; c < 6; c++) {
-      if (l != c) {
-        if (((displayStateMap [l] >> c) & 0x01) == 1) digitalWrite (displayPin[c], LOW);
-        // LOW if the correct bit in the array (row l, col c) is 1
-      }
-    }
-    delay (FrameDELAY);
-
-    for (uint8_t c = 0; c < 6; c++) {
-      pinMode (displayPin[c], INPUT);
-    }
-  }
+bool checkPomodoroElapsed () {
+  RTCTime now;
+  rx8111_getTime (now);
+  uint32_t now_insec = now.second + now.minute * 60 + now.hour * 3600UL;
+  uint32_t elapsed_insec = (now_insec + 86400UL - PomStart_insec) % 86400UL;
+  bool pomodoroElapsed = PomTimer_insec <= elapsed_insec;
+  if (pomodoroElapsed) pomodoroSessionElapsed = true;
+  return pomodoroElapsed;
 }
 
-void displayNumber (uint16_t num) {     // ex 1023
-  if (num > 9999) num = 9999;
-  uint8_t u = num % 10;  // 3
-  uint16_t rm = num / 10; // 102
-  uint8_t d = rm % 10;   // 2
-  rm = rm / 10;          // 10
-  uint8_t c = rm % 10;   // 0
-  uint8_t m = rm / 10;   // 1
-
-  for (uint8_t b = 0; b < 6; b++) {
-    displayStateMap [b] = digitsStateMap[0][m][b] | digitsStateMap[1][c][b] | digitsStateMap[2][d][b] | digitsStateMap[3][u][b];
-    // merges all the digits into one displayable array
+float readVoltage (uint8_t iterations) {
+  uint32_t sum = 0;
+  for (uint8_t i = 0; i < iterations; i++) {
+    sum += analogRead (BAT_SENSE);
+    delay (2);
   }
-}
-
-void LEDAnimation (uint16_t duration, const uint8_t *animationMap, uint8_t lengthByte) {
-  for (uint8_t i = 0; i < lengthByte; i++) {
-    for (uint8_t j = 0; j < 6; j++) {
-      displayStateMap [j] = 0;
-    }
-    uint8_t animationByte = pgm_read_byte (&animationMap[i]);
-    displayStateMap [(animationByte & 0xf0) >> 4] = indexLEDbits[animationByte & 0x0f];
-    uint32_t previousTime = millis ();
-    while ((millis() - previousTime) <= (duration / lengthByte))  {
-      updateDisplay ();
-    }
-  }
+  return (sum / iterations) * 5.02f / 1023.0f;
 
 }
 
-void clearDisplay () {
-  for (uint8_t l = 0; l < 6; l++) {
-    displayStateMap[l] = 0;
+bool holdDisplay (uint32_t duration, bool checkEnable) {
+  uint32_t previousTime = millis ();
+  aw_update_DIFF();
+  while ((millis() - previousTime) <= duration)  {
+    updateDisplay ();
+    if (checkEnable && checkCurrentEvent ()) return false;
   }
+  return true;
+}
+
+uint16_t convert_sectodisplay (uint32_t t_insec) {
+  return (t_insec / 60) * 100 + t_insec % 60;
+}
+
+void blinkDisplay() {
+  for (uint8_t i = 0; i < 30; i++) {
+    displayNumber (0000);
+    displayDots (1, 1);
+    if (!holdDisplay (750, 1)) return;
+    aw_update_DIFF();
+    clearDisplay ();
+    displayDots (0, 0);
+    if (!holdDisplay (250, 1)) return;
+  }
+}
+
+bool checkCurrentEvent () {
+  aw_update_DIFF();
+  if (((touchEvents >> 1) & 0b00000001) || ((touchEvents >> 2) & 0b00000001) || ((touchEvents >> 3) & 0b00000001) || ((touchEvents >> 6) & 0b00000001)) {
+    return true;
+  }
+  return false;
+}
+
+void displayPomRemaining () {
+  RTCTime now;
+  rx8111_getTime (now);
+  uint32_t now_insec = now.second + now.minute * 60 + now.hour * 3600UL;
+  uint32_t elapsed_insec = (now_insec + 86400UL - PomStart_insec) % 86400UL;
+  uint32_t PomDiff_insec = (PomTimer_insec <= elapsed_insec) ? 0 : PomTimer_insec - elapsed_insec; // remaining time
+
+  displayNumber (convert_sectodisplay (PomDiff_insec));
+}
+
+void attiny_prepareSleep() {
+
+  ADC0.CTRLA &= ~ADC_ENABLE_bm;
+  
+  PORTA.PIN2CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  PORTA.PIN4CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  PORTA.PIN5CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  PORTA.PIN6CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  PORTA.PIN7CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  PORTB.PIN4CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  PORTB.PIN5CTRL = PORT_ISC_INPUT_DISABLE_gc;
+  
+  pinMode (PIN_PC3, OUTPUT);
+  pinMode (PIN_PC2, OUTPUT);
+  pinMode (PIN_PC1, OUTPUT);
+  pinMode (PIN_PC0, OUTPUT);
+  pinMode (PIN_PA3, OUTPUT);
+}
+
+void attiny_restoreAfterSleep() {
+  disableTouchInterrupt();
+  aw_update_DIFF ();
+  clear_interrupt();
+  ADC0.CTRLA |= ADC_ENABLE_bm;
+  aw_update_DIFF ();
+  initDisplay();
+  aw_update_DIFF ();
 }
