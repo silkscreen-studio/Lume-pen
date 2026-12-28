@@ -18,7 +18,7 @@ LUME PEN,1,CRCW040224K0FKED,24k,C295000,$0.0042,$0.42 [100],0402 Resistor,https:
 LUME PEN,1,CRCW040227K0FKEDC,27k,C1730799,$0.0052,$0.52 [100],0402 Resistor,https://www.lcsc.com/product-detail/C1730799.html,$0.52
 LUME PEN,3,CRCW040210K0JNED,10k,C191984,$0.0035,$0.35 [100],0402 Resistor,https://www.lcsc.com/product-detail/C191984.html,$0.35
 LUME PEN,2,AC0402FR-07680KL,680k,C144741,$0.0021,$0.21 [100],0402 Resistor,https://www.lcsc.com/product-detail/C144741.html,$0.21
-LUME PEN,6,CRCW04024K70FKED,470,C2909361,$0.0047,$0.47 [100],0402 Resistor,https://www.lcsc.com/product-detail/C2909361.html,$0.47
+LUME PEN,6,FRC0402F4700TS,470,C2909361,$0.0047,$0.47 [100],0402 Resistor,https://www.lcsc.com/product-detail/C2909361.html,$0.47
 LUME PEN,5,CRCW04020000Z0ED,0,C190119,$0.0043,$0.43 [100],0402 shunt Resistor (capacitive tuning; other values needed for tuning),https://www.lcsc.com/product-detail/C190119.html,$0.43
 ,,,,,,,,,
 CHARGER,5,XL-1005UWC,Vf: 2.8V,C20613596,$0.0112,$0.56 [50],0402 White LED,https://www.lcsc.com/product-detail/C20613596.html,$0.56
