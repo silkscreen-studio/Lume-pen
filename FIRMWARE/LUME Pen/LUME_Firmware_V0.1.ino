@@ -6,10 +6,10 @@
   //    A writing pen with a built-in clock and Pomodoro timer on a mini segmented display     //
   //                                                                                           //
   //    Controls :                                                                             //
-  //        * Swipe L → R             Show time                                               //
-  //        * Swipe R → L             Show Pomodoro Time left                                 //
+  //        * Swipe L → R             Show time                                                //
+  //        * Swipe R → L             Show Pomodoro Time left                                  //
   //        * Double swipe            Pomodoro set up / cancel                                 //
-  //            (R → L then L → R)                                                            //
+  //            (R → L then L → R)                                                             //
   //        * Double tap R            Show battery voltage                                     //
   //        * Hold CMD (> 3s)         Set time                                                 //
   //        * Double tap CMD          hibernate (hold CMD to go back to active                 //
