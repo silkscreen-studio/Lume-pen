@@ -38,12 +38,12 @@ The flex PCB, made of multiple flaps bent over each other to achieve the 5mm wid
 
 # Schematic:
 ## Lume Pen schematic
-<img width="2432" height="1151" alt="LUME_pen_schematic_V1.1" src="SCHEMATICs/SCH_LUME_V1.1.svg" />
+<img width="2432" height="1151" alt="LUME_pen_schematic_V1.1" src="SCHEMATICs/LUME_pen_schematic_V1.1.svg" />
 
 
 ## Charger shematic
 
-<img width="2444" height="1484" alt="LUME_pen_charger_schematic_V1.0" src="SCHEMATICs/SCH_Charger_V1.1.svg" />
+<img width="2444" height="1484" alt="LUME_pen_charger_schematic_V1.1" src="SCHEMATICs/LUME_pen_charger_schematic_V1.1.svg" />
 
 
 # PCB Layout:
