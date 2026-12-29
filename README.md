@@ -79,10 +79,16 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 # Design Renders
 
 <img width="2880" height="1472" alt="RM2" src="https://github.com/user-attachments/assets/47af0656-6f62-4a7e-a554-95b07c3d9cbc" />
-<img width="2880" height="1182" alt="RM1" src="https://github.com/user-attachments/assets/ebf52f72-c1ef-46a1-be63-17cc2ee66163" /><img width="2880" height="1182" alt="RM3" src="https://github.com/user-attachments/assets/492b62a3-5d38-4e0f-bbec-d0da3abca9e1" />
+<img width="2880" height="1182" alt="RM1" src="https://github.com/user-attachments/assets/ebf52f72-c1ef-46a1-be63-17cc2ee66163" />
+<img width="2880" height="1182" alt="RM3" src="https://github.com/user-attachments/assets/492b62a3-5d38-4e0f-bbec-d0da3abca9e1" />
+<img width="2090" height="1284" alt="RM4" src="https://github.com/user-attachments/assets/859e555e-2a6e-48de-8d62-545873b5caa0" />
+
+
 
 <br><br>
 ## ... and under the shell:
+
+<img width="2880" height="1472" alt="RM5" src="https://github.com/user-attachments/assets/a9b91585-9425-474d-a5b2-5406c603ceac" />
 
 <img width="2880" height="1259" alt="Render 5" src="https://github.com/user-attachments/assets/732c7524-5485-484f-b550-69218bcfbcdc" />
 <img width="2880" height="1512" alt="Render 6" src="https://github.com/user-attachments/assets/9a6a7f48-b2b2-4820-99a2-326f520f1eab" />
