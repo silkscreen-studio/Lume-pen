@@ -46,6 +46,8 @@ The flex PCB, made of multiple flaps bent over each other to achieve the 5mm wid
  - mating detection to enable/disable charging
  - 5 white LEDs to display charging animation, and 1 RED FAULT LED
 
+Learn more about how I build it on [Forge](https://forge.hackclub.com/projects/1613)
+
 # Schematic:
 ## Lume Pen schematic
 <img width="2432" height="1151" alt="LUME_pen_schematic_V1.1" src="SCHEMATICs/LUME_pen_schematic_V1.1.svg" />
@@ -75,12 +77,10 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 
 <br><br>
 # Design Renders
-<br><br>
-<img width="2880" height="1259" alt="Render 1" src="https://github.com/user-attachments/assets/7e453c96-0787-4052-a269-8704c4139a6d" />
-<img width="2880" height="1512" alt="Render 2" src="https://github.com/user-attachments/assets/34635aea-6ece-4486-aa97-3c482565c643" />
-<img width="2880" height="1259" alt="Render 3" src="https://github.com/user-attachments/assets/28e8ce2e-f858-49df-b030-4878f5851ab3" />
-<img width="2880" height="1259" alt="Render 4" src="https://github.com/user-attachments/assets/d4d0da5d-9906-4f21-bb0e-d4500e93aae7" />
-<img width="2880" height="1259" alt="Render 10" src="https://github.com/user-attachments/assets/36f019f9-5e92-438f-9005-3a07b3b9be4f" />
+
+<img width="2880" height="1472" alt="RM2" src="https://github.com/user-attachments/assets/47af0656-6f62-4a7e-a554-95b07c3d9cbc" />
+<img width="2880" height="1182" alt="RM1" src="https://github.com/user-attachments/assets/ebf52f72-c1ef-46a1-be63-17cc2ee66163" /><img width="2880" height="1182" alt="RM3" src="https://github.com/user-attachments/assets/492b62a3-5d38-4e0f-bbec-d0da3abca9e1" />
+
 <br><br>
 ## ... and under the shell:
 
@@ -93,8 +93,16 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 ## finally, the magnetic charger:
 
 <img width="2880" height="1472" alt="Rd2" src="https://github.com/user-attachments/assets/71a73cf6-86f8-4200-bcc9-42707662e00f" />
-
 <img width="2880" height="1472" alt="Rd3" src="https://github.com/user-attachments/assets/5c14674c-89a4-4c08-b59d-c76b6f70fee0" />
+
+# Other build images:
+<img width="4096" height="3072" alt="IMG_20261219_205206585" src="https://github.com/user-attachments/assets/36f39b41-a2f2-4634-9d9f-3a5553badabb" />
+<img width="4096" height="3072" alt="IMG_20261226_195209104" src="https://github.com/user-attachments/assets/5d7374ea-11e7-41cf-a9fd-f87535398559" />
+<img width="4096" height="3072" alt="IMG_20261223_194058138" src="https://github.com/user-attachments/assets/d3e7f26b-3282-4cc8-8399-581ec5f79570" />
+<img width="4096" height="3072" alt="IMG_20261228_133244683" src="https://github.com/user-attachments/assets/dac8e217-0189-43c0-9008-9dbdd4e08c5c" />
+<img width="4096" height="3072" alt="IMG_20261228_133151425" src="https://github.com/user-attachments/assets/8e2642f6-9ecc-40e2-a663-4353a6d6c431" />
+
+Learn more about how I build it on [Forge](https://forge.hackclub.com/projects/1613)
 
 # BOM:
 
