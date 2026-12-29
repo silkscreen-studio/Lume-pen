@@ -12,6 +12,7 @@
  *            //#define SYSCLK_FREQ_48MHz_HSE   48000000              Default line that should be commented
  */
 
+
 #include "debug.h"
 
 typedef struct {
@@ -21,11 +22,11 @@ typedef struct {
 
 GPIOstruct GPIO_LED[] = {
     {GPIOD, GPIO_Pin_4}, // L0 // RED   T2/CH1
-    {GPIOC, GPIO_Pin_0}, // L1    T2/CH3
     {GPIOD, GPIO_Pin_3}, // L2    T2/CH2
     {GPIOD, GPIO_Pin_2}, // L3    T1/CH1
     {GPIOC, GPIO_Pin_4}, // L4    T1/CH4
     {GPIOC, GPIO_Pin_3}, // L5    T1/CH3
+    {GPIOC, GPIO_Pin_0}, // L6    T2/CH3
 };
 
 GPIOstruct GPIO_SENSE = {GPIOD, GPIO_Pin_6};
@@ -36,6 +37,7 @@ const uint32_t FREQPWM = 200000;
 
 uint16_t PRSC = 0;
 uint16_t ARR = 0;
+uint8_t first_pwr_up = 1;
 
 void GPIO_config() {
     RCC_APB2PeriphClockCmd (RCC_APB2Periph_GPIOA | RCC_APB2Periph_GPIOC | RCC_APB2Periph_GPIOD, ENABLE);
@@ -159,11 +161,22 @@ void analogWritePWM (uint8_t LED, uint16_t duty_cycle) {
 
     switch (LED) {
     case 0: TIM_SetCompare1 (TIM2, _CCR); break;
+
+    case 1: TIM_SetCompare2 (TIM2, _CCR); break;
+    case 2: TIM_SetCompare1 (TIM1, _CCR); break;
+    case 3: TIM_SetCompare4 (TIM1, _CCR); break;
+    case 4: TIM_SetCompare3 (TIM1, _CCR); break;
+    case 5: TIM_SetCompare3 (TIM2, _CCR); break;
+
+/*
+    case 0: TIM_SetCompare1 (TIM2, _CCR); break;
     case 1: TIM_SetCompare3 (TIM2, _CCR); break;
     case 2: TIM_SetCompare2 (TIM2, _CCR); break;
     case 3: TIM_SetCompare1 (TIM1, _CCR); break;
     case 4: TIM_SetCompare4 (TIM1, _CCR); break;
     case 5: TIM_SetCompare3 (TIM1, _CCR); break;
+
+    */
     }
 }
 
@@ -208,6 +221,28 @@ void fade_OUT_LED (uint8_t LED, uint32_t duration) {
     }
 }
 
+void fade_IN_ALL ( uint32_t duration) {
+    for (uint32_t rise = 0; rise < 1020; rise += 6) {  // 170
+        analogWritePWM (1, rise);
+        analogWritePWM (2, rise);
+        analogWritePWM (3, rise);
+        analogWritePWM (4, rise);
+        analogWritePWM (5, rise);
+        Delay_Ms (duration / 170);
+    }
+}
+
+void fade_OUT_ALL (uint32_t duration) {
+    for (uint32_t fall = 1020; fall > 0; fall -= 6) {  // 170 steps
+        analogWritePWM (1, fall);
+        analogWritePWM (2, fall);
+        analogWritePWM (3, fall);
+        analogWritePWM (4, fall);
+        analogWritePWM (5, fall);
+        Delay_Ms (duration / 170);
+    }
+}
+
 void clear_LED() {
     for (uint8_t LED = 0; LED < 6; LED++) {
         analogWritePWM (LED, 0);
@@ -222,38 +257,36 @@ int main (void) {
     GPIO_config();
     remove_5V_POGO_EN();
 
-    for (uint8_t LED = 1; LED < 6; LED++) {
-        fade_IN_LED (LED, 240);
-    }
-    for (uint8_t LED = 1; LED < 6; LED++) {
-        fade_OUT_LED (LED, 240);
-    }
     clear_LED();
 
     while (1) {
         if (checkLUMEPresence()) {
             for (uint8_t it = 0; it < 2; it++) {
-                for (uint8_t LED = 1; LED < 6; LED++) {
-                    analogWritePWM (LED, 255);
-                    Delay_Ms (350);
-                    analogWritePWM (LED, 0);
-                    Delay_Ms (150);
+                for (uint8_t LED = 5; LED > 0; LED--) {
+                    analogWritePWM (LED, 800);
+                    Delay_Ms (100);
+                    analogWritePWM (LED, 30);
                 }
             }
+            clear_LED();
+            Delay_Ms (600);
             if (checkLUMEPresence() && !FAULT()) {  // Enable charging
                 set_5V_POGO_EN();
                 while (checkLUMEPresence() && !FAULT()) {
                     for (uint8_t LED = 1; LED < 6; LED++) {
-                        fade_IN_LED (LED, 100);
-                        Delay_Ms (100);
-                        fade_OUT_LED (LED, 100);
-                        Delay_Ms (500);
-                        if (FAULT()) {
+                        fade_IN_LED (LED, 400);
+                        fade_OUT_LED (LED, 400);
+                        if (FAULT() || !checkLUMEPresence()) {
+                            remove_5V_POGO_EN();
                             break;
                         }
                     }
                 }
+
             }
+        }
+        else {
+            remove_5V_POGO_EN();
         }
 
         if (FAULT()) {
@@ -267,10 +300,20 @@ int main (void) {
             fade_OUT_LED (0, 200);
         }
 
+        if (first_pwr_up) {
+            if (!FAULT()) {
+                fade_IN_ALL(500);
+                fade_OUT_ALL(500);
+            }
+            first_pwr_up = 0;
+        }
+
         if (!FAULT()) {
             fade_IN_LED (1, 250);
             fade_OUT_LED (1, 250);
         }
+
+        
 
         Delay_Ms(500);
     }
