@@ -96,7 +96,6 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 <img width="2880" height="1472" alt="Rd3" src="https://github.com/user-attachments/assets/5c14674c-89a4-4c08-b59d-c76b6f70fee0" />
 
 # Other build images:
-<img width="4096" height="3072" alt="IMG_20261219_205206585" src="https://github.com/user-attachments/assets/36f39b41-a2f2-4634-9d9f-3a5553badabb" />
 <img width="4096" height="3072" alt="IMG_20261226_195209104" src="https://github.com/user-attachments/assets/5d7374ea-11e7-41cf-a9fd-f87535398559" />
 <img width="4096" height="3072" alt="IMG_20261223_194058138" src="https://github.com/user-attachments/assets/d3e7f26b-3282-4cc8-8399-581ec5f79570" />
 <img width="4096" height="3072" alt="IMG_20261228_133244683" src="https://github.com/user-attachments/assets/dac8e217-0189-43c0-9008-9dbdd4e08c5c" />
@@ -170,6 +169,8 @@ Learn more about how I build it on [Forge](https://forge.hackclub.com/projects/1
 ## Debug friendly FR4 board
 
 Before ordering the flexible PCB, I validated the schematic and tested the firmware on a Debug-friendly board, on a cheap FR4 board. With its many test points, separated block design allowing easy cut traces and bodge wires, and also current metering and voltage probing, debugging selection switches and UART communication made the debugging process a lot easier:
+
+<img width="4096" height="3072" alt="IMG_20261219_205206585" src="https://github.com/user-attachments/assets/36f39b41-a2f2-4634-9d9f-3a5553badabb" />
 
 <img width="1967" height="1456" alt="Debug friendly FR4 3D" src="https://github.com/user-attachments/assets/e7fa400f-2be5-4859-83ed-bbff7da3f6f6" />
 
