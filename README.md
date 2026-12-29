@@ -1,14 +1,23 @@
-
-
 # LUME Pen
+
 The most ordinary pen, except that it has electronics stuffed inside, on a flexible PCB. A clock and a pomodoro timer right in your fingers, displayed on a tiny custom 7 segment display, with a capacitive slider to control it easily.
 
 I mainly made this project to challenge myself on integrating electronics in such a tight space (6mm hollow tube) and to design my first Flex PCB. Also, I always thought that integrating a mini segmented display and a capacitive slider into a pen body would look really cool, and it looks exactly as cool as I imagined it. 
 
 With this clock and pomodoro timer included in the tool everyone uses when working or studying, no need for distracting apps and constant checks on a phone!
 
+<p align="center">
+  <img width="78.5%" alt="IMG_20261228_095811456" src="https://github.com/user-attachments/assets/cd4289d6-88e5-4a3a-ab48-73d2e0460f92" />
+  <img width="50% alt="IMG_20261228_093728255" src="https://github.com/user-attachments/assets/684b392a-ed7a-4d8e-b43d-feecd18e93a8" />
+  <img width="28.15%" alt="IMG_20261228_094121178" src="https://github.com/user-attachments/assets/5d33ee67-7d0e-4588-b652-9bae459eb8ff" />
+ <img width="78.5%" alt="IMG_20261228_094555919 2" src="https://github.com/user-attachments/assets/b8c25c96-a1b5-4eb3-8a82-2be92ab57af3" />
+
+</p>
 <br><br>
-<img width="983" height="1499" alt="LUME Pen ZINE V1 1" src="https://github.com/user-attachments/assets/b066e538-5ad8-4684-90f4-f7a00f366bf1" />
+<p align="center">
+<img width="78.5%" alt="image" src="https://github.com/user-attachments/assets/95152f98-3d15-4c32-a6e0-ea375ef630f4" />
+
+</p>
 
 The Lume Pen body is split in 4 parts, in MJF Nylon and SLA clear resin, to make assembly possible while giving texture to the design.
 The flex PCB, made of multiple flaps bent over each other to achieve the 5mm width runs all along the pen body, while keeping space for an half-long BIC® cartridge as well as a rod shaped 4.5mm wide li-ion battery. The segments on the display are shaped from the 30x 0402 LEDs with 3 layers: a small 3D printed spacer (FDM, .2mm nozzle), a thin diffuser sheet and a custom designed light mask to get sharp segments, made from a precisely laser cut 100 microns thin steel plate, also known as an SMT stencil...
@@ -45,7 +54,6 @@ The flex PCB, made of multiple flaps bent over each other to achieve the 5mm wid
 
 <img width="2444" height="1484" alt="LUME_pen_charger_schematic_V1.1" src="SCHEMATICs/LUME_pen_charger_schematic_V1.1.svg" />
 
-
 # PCB Layout:
 ## LUME flexible Panel:
 I decided to panelize it with 2 Lume variant, where I have a line pattern silkscreen on one variant, and a blank silkscreen on the other one. Ordered for $55 dollars 10 PCBs in black coverlay, enough for 20 LUME Pens.
@@ -54,21 +62,8 @@ I decided to panelize it with 2 Lume variant, where I have a line pattern silksc
 <img width="2824" height="932" alt="LUME PANEL Top 2" src="PCB/LUME PANEL Top 2.png" />
 <img width="2824" height="952" alt="LUME PANEL Bottom 2" src="PCB/LUME PANEL Bottom 2.png" />
 
-
 <img width="2824" height="952" alt="LUME LAYOUT PANEL TOP" src="PCB/LUME LAYOUT TOP.png" />
 <img width="2824" height="952" alt="LUME LAYOUT PANEL  BOTTOM" src="PCB/LUME LAYOUT BOTTOM.png" />
-
-## Debug friendly FR4 board
-
-Before ordering the flexible PCB, I validated the schematic and tested the firmware on a Debug-friendly board, on a cheap FR4 board. With its many test points, separated block design allowing easy cut traces and bodge wires, and also current metering and voltage probing, debugging selection switches and UART communication made the debugging process a lot easier:
-
-<img width="1967" height="1456" alt="Debug friendly FR4 3D" src="https://github.com/user-attachments/assets/e7fa400f-2be5-4859-83ed-bbff7da3f6f6" />
-
-<img width="1800" height="1375" alt="Debug friendly FR4 3D back" src="https://github.com/user-attachments/assets/806b5b81-2c45-4fd1-982c-bc36c6f03cb4" />
-<img width="1772" height="1482" alt="Debug friendly FR4 layout" src="https://github.com/user-attachments/assets/60dcf7fe-ba7e-4d32-8754-e6496f3b1ee7" />
-
-I'm using my dual UPDI programmer and Serial communication debug tool I made for AngstromIO [^2], which explains the specific 'daugther board' footprint, but any UPDI programmer and USB to UART would work perfectly too.
-
 
 # Firmware:
 ## Lume pen firmware (ATtiny1616): 
@@ -163,7 +158,16 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 | PROJECT GRAND TOTAL |  |  |  |  |  |  |  |  | $104.30 |
 
 
+## Debug friendly FR4 board
 
+Before ordering the flexible PCB, I validated the schematic and tested the firmware on a Debug-friendly board, on a cheap FR4 board. With its many test points, separated block design allowing easy cut traces and bodge wires, and also current metering and voltage probing, debugging selection switches and UART communication made the debugging process a lot easier:
+
+<img width="1967" height="1456" alt="Debug friendly FR4 3D" src="https://github.com/user-attachments/assets/e7fa400f-2be5-4859-83ed-bbff7da3f6f6" />
+
+<img width="1800" height="1375" alt="Debug friendly FR4 3D back" src="https://github.com/user-attachments/assets/806b5b81-2c45-4fd1-982c-bc36c6f03cb4" />
+<img width="1772" height="1482" alt="Debug friendly FR4 layout" src="https://github.com/user-attachments/assets/60dcf7fe-ba7e-4d32-8754-e6496f3b1ee7" />
+
+I'm using my dual UPDI programmer and Serial communication debug tool I made for AngstromIO [^2], which explains the specific 'daugther board' footprint, but any UPDI programmer and USB to UART would work perfectly too.
 
 [^1]: Inspired from the **Seamless** font, a design by Michiel de Boer (_Pozy_): https://www.youtube.com/watch?v=RTB5XhjbgZA&t=6s and https://www.michieldb.nl/other/segments/
 [^2]: more info on my other repository: https://github.com/Dieu-de-l-elec/AngstromIO-devboard
