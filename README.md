@@ -5,22 +5,15 @@ The most ordinary pen, except that it has electronics stuffed inside, on a flexi
 I mainly made this project to challenge myself on integrating electronics in such a tight space (6mm hollow tube) and to design my first Flex PCB. Also, I always thought that integrating a mini segmented display and a capacitive slider into a pen body would look really cool, and it looks exactly as cool as I imagined it. 
 
 With this clock and pomodoro timer included in the tool everyone uses when working or studying, no need for distracting apps and constant checks on a phone!
+<br><br>
 
 <p align="center">
   <img width="78.5%" alt="IMG_20261228_095811456" src="https://github.com/user-attachments/assets/cd4289d6-88e5-4a3a-ab48-73d2e0460f92" />
   <img width="50% alt="IMG_20261228_093728255" src="https://github.com/user-attachments/assets/684b392a-ed7a-4d8e-b43d-feecd18e93a8" />
   <img width="28.15%" alt="IMG_20261228_094121178" src="https://github.com/user-attachments/assets/5d33ee67-7d0e-4588-b652-9bae459eb8ff" />
- <img width="78.5%" alt="IMG_20261228_094555919 2" src="https://github.com/user-attachments/assets/b8c25c96-a1b5-4eb3-8a82-2be92ab57af3" />
-
+  <img width="78.5%" alt="IMG_20261228_094555919 2" src="https://github.com/user-attachments/assets/b8c25c96-a1b5-4eb3-8a82-2be92ab57af3" />
 </p>
 <br><br>
-<p align="center">
-<img width="78.5%" alt="image" src="https://github.com/user-attachments/assets/95152f98-3d15-4c32-a6e0-ea375ef630f4" />
-
-</p>
-
-The Lume Pen body is split in 4 parts, in MJF Nylon and SLA clear resin, to make assembly possible while giving texture to the design.
-The flex PCB, made of multiple flaps bent over each other to achieve the 5mm width runs all along the pen body, while keeping space for an half-long BIC® cartridge as well as a rod shaped 4.5mm wide li-ion battery. The segments on the display are shaped from the 30x 0402 LEDs with 3 layers: a small 3D printed spacer (FDM, .2mm nozzle), a thin diffuser sheet and a custom designed light mask to get sharp segments, made from a precisely laser cut 100 microns thin steel plate, also known as an SMT stencil...
 
 # Product Key features:
  - The Lume pen can tell the time, be used as a Pomodoro timer (configurable timer with multiple sessions possible, alterning 5-90 min of work with a 5 minute break), and... be used as a normal pen too...
@@ -29,6 +22,14 @@ The flex PCB, made of multiple flaps bent over each other to achieve the 5mm wid
  - Stylish Segmented Display Font [^1], made from 30 orange LEDs
  - No ON/OFF switch: ready to listen to any touch event, lasts 2 weeks in _doze_ mode, but can enter _hibernate_ mode to last 3 months (double press on the CMD button
  - Magnetic charger (with pogopins), to charge it easily (from a USB-A port), integrated short protection, 75mA current limit on the magnetic 5V charger.
+
+<p align="center">
+<img width="78.5%" alt="image" src="https://github.com/user-attachments/assets/95152f98-3d15-4c32-a6e0-ea375ef630f4" />
+
+</p>
+
+The Lume Pen body is split in 4 parts, in MJF Nylon and SLA clear resin, to make assembly possible while giving texture to the design.
+The flex PCB, made of multiple flaps bent over each other to achieve the 5mm width runs all along the pen body, while keeping space for an half-long BIC® cartridge as well as a rod shaped 4.5mm wide li-ion battery. The segments on the display are shaped from the 30x 0402 LEDs with 3 layers: a small 3D printed spacer (FDM, .2mm nozzle), a thin diffuser sheet and a custom designed light mask to get sharp segments, made from a precisely laser cut 100 microns thin steel plate, also known as an SMT stencil...
 
 # Technical Key features:
 ## Lume pen:
