@@ -113,6 +113,13 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 
 Learn more about how I build it on [Forge](https://forge.hackclub.com/projects/1613)
 
+# Assembly
+Once the Flexible PCB is assembled, it can be bent into position using 3D printed FPC spacers (P7 and P8) and double sided adhesive to hold the '3 flap sandwich' together before soldering the battery. The assembly can then be placed into the middle body part (P1) before using double sided adhesive to secure the capacitive slider and the pogopin interface against the 3DP part. The top middle part P1 bis and P3 can be glued to the assembly with cyanoacrylate. For the segment shaper, a piece of tracing paper laser cut to the right outline can be glued to the 3D printed part (P4) with two drops of cyanoacrylate, same for the metal coupon once it has been detached from the stencil (using a knife to cut the tabs). After it has been placed on the LED array, the clear tip can be slided in then glued in place (the small peg can be cut if the assembly is too tight)
+
+Shortening (cutting) a BIC® style ink cartridge to the right dimension completes the build
+
+For the charger, I'm using a stripped USB A cable and using the green wire (D+) as the SWIO programming line. For programming a USB A breakout board is thus required to use it with the WCHLinkE. Once SMT assembled and GND, VBUS and D+ connected to the different pads on the FPC, the flexible PCB can be fold while adding in between the two flaps a sheet of isulation (I used double sided adhesive) to ensure the pads don't short. It can then be secured in place in the charger cover (P5) thanks to epoxy glue. The charger plate (P6) finishes the assembly.
+
 # BOM:
 
 | Product | Qty | Part | Value | LCSC Part number | Price/unit | minimum Price [MOQ] | Extended description | Link | Price for 2 pens 1 debug boards & 2 chargers combined |
