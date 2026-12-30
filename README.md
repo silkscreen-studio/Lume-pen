@@ -21,8 +21,8 @@ I also made this project to challenge myself on integrating electronics in such 
  - Sleek design, MJF Nylon & Clear Resin body to see the electronics
  - Capacitive slider to enable gesture control
  - Stylish Segmented Display Font [^1], made from 30 orange LEDs
- - No ON/OFF switch: ready to listen to any touch event, lasts 2 weeks in _doze_ mode, but can enter _hibernate_ mode to last 3 months (double press on the CMD button
- - Magnetic charger (with pogopins), to charge it easily (from a USB-A port), integrated short protection, 75mA current limit on the magnetic 5V charger.
+ - No ON/OFF switch: ready to listen to any touch event, lasts 2 weeks in _doze_ mode, but can enter _hibernate_ mode to last 3 months (double press on the CMD button)
+ - Magnetic charger (with pogopins), to charge it easily (from a USB-A port), integrated short circuit protection, 75mA current limit on the magnetic 5V charger.
 
 <p align="center">
 <img width="78.5%" alt="image" src="https://github.com/user-attachments/assets/95152f98-3d15-4c32-a6e0-ea375ef630f4" />
@@ -30,13 +30,13 @@ I also made this project to challenge myself on integrating electronics in such 
 </p>
 
 The Lume Pen body is split in 4 parts, in MJF Nylon and SLA clear resin, to make assembly possible while giving texture to the design.
-The flex PCB, made of multiple flaps bent over each other to achieve the 5mm width runs all along the pen body, while keeping space for an half-long BIC® cartridge as well as a rod shaped 4.5mm wide li-ion battery. The segments on the display are shaped from the 30x 0402 LEDs with 3 layers: a small 3D printed spacer (FDM, .2mm nozzle), a thin diffuser sheet and a custom designed light mask to get sharp segments, made from a precisely laser cut 100 microns thin steel plate, also known as an SMT stencil...
+The flex PCB, made of multiple flaps bent over each other to achieve the 5mm width runs all along the pen body, while keeping space for an half-long BIC® cartridge as well as a rod shaped 4.5mm wide li-ion battery. The segments on the display are shaped from the 30x 0402 LEDs with 3 layers: a small 3D printed spacer (FDM, .2mm nozzle), a thin diffuser sheet and a custom designed light mask to get sharp segments, made from a precisely laser cut 100 microns thin steel plate, also known as an SMT stencil by JLCPCB...
 
 # Technical Key features:
 ## Lume pen:
  - Built around the power efficient `ATtiny1616` MCU (16kB FLASH, 2kB SRAM)
  - 2x I²C ICs for the RTC (`RX8111`) and capacitive touch management (`AW93105`)
- - Onboard `TLV7A0333PDQNR` 3.3V LDO with ultra low quiescent current (250nA)
+ - Onboard `TLV7A0333` 3.3V LDO with ultra low quiescent current (250nA)
  - 3.7V Li-ion rod shaped battery, 25mAh, and its `BQ25170` charging IC
  - interfaces with the charger thanks to 4 gold plated contacts (pogopins on the charger): VIN, GND, UPDI and a mating detect pin.
  - Charlieplexed 30x 0402 orange LEDs 4 digit 7-segment display
@@ -91,19 +91,22 @@ The CH32V003 is programmed with the Mounriver Studio IDE. The code handles power
 
 <img width="2880" height="1472" alt="RM5" src="https://github.com/user-attachments/assets/a9b91585-9425-474d-a5b2-5406c603ceac" />
 
-<img width="2880" height="1259" alt="Render 5" src="https://github.com/user-attachments/assets/732c7524-5485-484f-b550-69218bcfbcdc" />
-<img width="2880" height="1512" alt="Render 6" src="https://github.com/user-attachments/assets/9a6a7f48-b2b2-4820-99a2-326f520f1eab" />
-<img width="2880" height="1259" alt="Render 7" src="https://github.com/user-attachments/assets/722ea8fb-fbdc-4f01-9662-332cd07d4496" />
-<img width="2880" height="1259" alt="Render 8" src="https://github.com/user-attachments/assets/cf3e2754-47ae-496f-b252-df0eab0365c9" />
-<img width="2880" height="1259" alt="Render 9" src="https://github.com/user-attachments/assets/5aabd0e1-7ce6-4dcb-8704-b8f1e9440766" />
+<img width="2880" height="1472" alt="RM6" src="https://github.com/user-attachments/assets/25b49f20-1afe-4310-a220-91135badc4d0" />
+
+<img width="2880" height="1472" alt="RM7" src="https://github.com/user-attachments/assets/ed2d8bcf-1383-4600-b63a-5d51c8928fd2" />
+
 
 ## finally, the magnetic charger:
 
-<img width="2880" height="1472" alt="Rd2" src="https://github.com/user-attachments/assets/71a73cf6-86f8-4200-bcc9-42707662e00f" />
-<img width="2880" height="1472" alt="Rd3" src="https://github.com/user-attachments/assets/5c14674c-89a4-4c08-b59d-c76b6f70fee0" />
+<img width="2880" height="1472" alt="RM8" src="https://github.com/user-attachments/assets/23ab1efe-0134-46da-a996-cce272bfc14d" />
+
+<img width="2880" height="1472" alt="RM9" src="https://github.com/user-attachments/assets/5c14674c-89a4-4c08-b59d-c76b6f70fee0" />
 
 # Other build images:
 <img width="4096" height="3072" alt="IMG_20261226_195209104" src="https://github.com/user-attachments/assets/5d7374ea-11e7-41cf-a9fd-f87535398559" />
+
+<img width="4096" height="1674" alt="IMG_20261223_180947120 2" src="https://github.com/user-attachments/assets/ccd87ed7-c48a-437d-b1fa-1a98d457eb0b" />
+
 <img width="4096" height="3072" alt="IMG_20261223_194058138" src="https://github.com/user-attachments/assets/d3e7f26b-3282-4cc8-8399-581ec5f79570" />
 <img width="4096" height="3072" alt="IMG_20261228_133244683" src="https://github.com/user-attachments/assets/dac8e217-0189-43c0-9008-9dbdd4e08c5c" />
 <img width="4096" height="3072" alt="IMG_20261228_133151425" src="https://github.com/user-attachments/assets/8e2642f6-9ecc-40e2-a663-4353a6d6c431" />
