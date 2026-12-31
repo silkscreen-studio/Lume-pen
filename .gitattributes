@@ -1,2 +1,4 @@
 *.f3z filter=lfs diff=lfs merge=lfs -text
 LUME[[:space:]]PEN[[:space:]]CAD[[:space:]]whole[[:space:]]assembly.step filter=lfs diff=lfs merge=lfs -text
+*.f3d filter=lfs diff=lfs merge=lfs -text
+*.step filter=lfs diff=lfs merge=lfs -text
