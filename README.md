@@ -22,6 +22,8 @@ I also made this project to challenge myself on integrating electronics in such 
 
 <br><br>
 
+The demo video is available [here](https://youtu.be/H8dsRsZkcl8)
+
 # Product Key features:
  - The Lume pen can tell the time, be used as a Pomodoro timer (configurable timer with multiple sessions possible, alterning 5-90 min of work with a 5 minute break), and... be used as a normal pen too...
  - Sleek design, MJF Nylon & Clear Resin body to see the electronics
