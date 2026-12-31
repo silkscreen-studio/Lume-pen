@@ -1,4 +1,8 @@
+
+
 # LUME Pen
+
+
 
 The most ordinary pen, except that it has electronics stuffed inside, on a flexible PCB. A clock and a Pomodoro timer right at your fingertips, displayed on a tiny custom 7 segment display, with a capacitive slider to control it easily.
 
@@ -13,7 +17,9 @@ I also made this project to challenge myself on integrating electronics in such 
   <img width="50% alt="IMG_20261228_093728255" src="https://github.com/user-attachments/assets/684b392a-ed7a-4d8e-b43d-feecd18e93a8" />
   <img width="28.15%" alt="IMG_20261228_094121178" src="https://github.com/user-attachments/assets/5d33ee67-7d0e-4588-b652-9bae459eb8ff" />
   <img width="78.5%" alt="IMG_20261228_094555919 2" src="https://github.com/user-attachments/assets/b8c25c96-a1b5-4eb3-8a82-2be92ab57af3" />
+  
 </p>
+
 <br><br>
 
 # Product Key features:
@@ -195,6 +201,17 @@ Before ordering the flexible PCB, I validated the schematic and tested the firmw
 <img width="1772" height="1482" alt="Debug friendly FR4 layout" src="https://github.com/user-attachments/assets/60dcf7fe-ba7e-4d32-8754-e6496f3b1ee7" />
 
 I'm using my dual UPDI programmer and Serial communication debug tool I made for AngstromIO [^2], which explains the specific 'daugther board' footprint, but any UPDI programmer and USB to UART would work perfectly too.
+
+# Sponsored by EasyEDA
+<p align = "center">
+  <img width="600" alt="image" src="https://github.com/user-attachments/assets/021e68ef-6025-4316-8b8e-f186353976a5" />
+</p>
+
+For the [2026 Spark contest](https://oshwlab.com/activities/easyeda-spark-2026) 
+
+
+
+<br><br>
 
 [^1]: Inspired from the **Seamless** font, a design by Michiel de Boer (_Pozy_): https://www.youtube.com/watch?v=RTB5XhjbgZA&t=6s and https://www.michieldb.nl/other/segments/
 [^2]: more info on my other repository: https://github.com/Dieu-de-l-elec/AngstromIO-devboard
