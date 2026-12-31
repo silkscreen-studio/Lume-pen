@@ -1,6 +1,7 @@
 
-
 # LUME Pen
+
+> [LUME Pen on OSHWLab](https://oshwlab.com/cgaillard/project_gbnckefx), submitted to the EasyEDA Spark 2026 contest
 
 
 
