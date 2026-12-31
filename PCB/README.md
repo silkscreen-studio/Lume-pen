@@ -6,8 +6,8 @@ _EDA software: EasyEDA Pro_
 
 _Stiffener: based on EasyEDA stiffener layer_
 
-_coverlay: Yellow_
+_coverlay: Black_
 
 _& other parameters as default_
 
-Should be $40.42
+Should be $49.79
